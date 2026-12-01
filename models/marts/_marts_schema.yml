@@ -1,0 +1,51 @@
+version: 2
+
+models:
+  - name: dim_subscribers
+    description: "Conformed subscriber dimension with lifetime value, OTT engagement, and churn risk tier."
+    columns:
+      - name: subscriber_id
+        tests:
+          - unique
+          - not_null
+      - name: latest_churn_risk_tier
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['High', 'Medium', 'Low']
+
+  - name: fct_cohort_retention_arpu
+    description: "Monthly survival, retention, ARPU, and cumulative LTV per business line cohort."
+    columns:
+      - name: cohort_key
+        tests:
+          - unique
+          - not_null
+      - name: retention_rate_pct
+        tests:
+          - not_null
+
+  - name: fct_exec_revenue_scenarios
+    description: "Executive multi-scenario revenue marts (MTD/QTD/YTD actuals vs Budget, Adjustment, and rolling forecasts)."
+    columns:
+      - name: rev_row_key
+        tests:
+          - unique
+          - not_null
+      - name: actual_revenue_usd
+        tests:
+          - not_null
+
+  - name: fct_ott_engagement_daily
+    description: "Daily OTT platform engagement and error-rate telemetry by device OS."
+    columns:
+      - name: ott_daily_key
+        tests:
+          - unique
+          - not_null
+      - name: device_os
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['android', 'ios', 'web']
