@@ -1,0 +1,77 @@
+version: 2
+
+models:
+  - name: stg_subscribers
+    description: "Typed subscriber master with cohort signup month."
+    columns:
+      - name: subscriber_id
+        tests:
+          - unique
+          - not_null
+      - name: business_line
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['B2C_Prepaid', 'B2C_Postpaid', 'OTT_Streaming', 'FWA_Broadband']
+      - name: cohort_month
+        tests:
+          - not_null
+
+  - name: stg_ott_events
+    description: "Deduplicated OTT telemetry events with flattened JSON payload attributes."
+    columns:
+      - name: event_id
+        tests:
+          - unique
+          - not_null
+      - name: subscriber_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_subscribers')
+                field: subscriber_id
+      - name: event_type
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['play', 'pause', 'subscribe', 'error']
+      - name: device_os
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['android', 'ios', 'web']
+
+  - name: stg_billing_actuals
+    description: "Settled monthly subscriber billing revenue and data usage."
+    columns:
+      - name: billing_id
+        tests:
+          - unique
+          - not_null
+      - name: subscriber_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_subscribers')
+                field: subscriber_id
+      - name: status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['settled']
+
+  - name: stg_revenue_plan
+    description: "Financial planning scenarios across Budget, Adjustments, and rolling forecasts."
+    columns:
+      - name: plan_id
+        tests:
+          - unique
+          - not_null
+      - name: scenario
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['Budget', 'Adjustment', 'FC_3_9', 'FC_6_6', 'FC_9_3']
